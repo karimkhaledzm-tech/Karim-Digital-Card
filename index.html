@@ -1,0 +1,777 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Karim Digital Card — خدمة تصميم وتنفيذ الكروت الذكية</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #090a0d;
+      --panel: #12151c;
+      --panel-2: #0b0d12;
+      --gold: #d4af37;
+      --gold-2: #f0d475;
+      --burgundy: #5c1624;
+      --text: #f4f5f7;
+      --muted: #a8b0bd;
+      --line: rgba(255,255,255,0.1);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Cairo", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      overflow-x: hidden;
+    }
+
+    .glow {
+      position: fixed;
+      inset: -20% -10% auto -10%;
+      height: 540px;
+      background: radial-gradient(circle at 50% 25%, rgba(212,175,55,0.18), rgba(92,22,36,0.16) 45%, transparent 72%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .wrap {
+      position: relative;
+      z-index: 1;
+      width: min(640px, 92vw);
+      margin: 0 auto;
+      padding: 20px 0 64px;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+    .brand strong { display: block; font-size: 16px; }
+    .brand span { font-size: 12px; color: var(--gold); }
+    .nav-cta {
+      padding: 9px 16px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--gold-2), var(--gold));
+      color: #0d0e11;
+      font-weight: 800;
+      font-size: 13px;
+      text-decoration: none;
+    }
+
+    .hero { text-align: center; margin-bottom: 18px; }
+    .hero-tag {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--gold-2);
+      background: rgba(212,175,55,0.12);
+      border: 1px solid rgba(212,175,55,0.35);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .hero h1 {
+      margin: 0 0 8px;
+      font-size: clamp(23px, 5.8vw, 33px);
+      line-height: 1.25;
+      font-weight: 800;
+    }
+    .hero h1 em { font-style: normal; color: var(--gold-2); }
+    .hero p { margin: 0 auto; color: var(--muted); font-size: 14px; max-width: 520px; }
+
+    /* Flip Stage */
+    .stage { perspective: 1200px; margin: 16px auto 12px; }
+    .card-rotator {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1.586 / 1;
+      transform-style: preserve-3d;
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: pointer;
+      user-select: none;
+    }
+    .card-rotator.is-flipped { transform: rotateY(180deg); }
+
+    .nfc-face {
+      position: absolute;
+      inset: 0;
+      border-radius: 22px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .nfc-back { transform: rotateY(180deg); }
+
+    .nfc-face::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(115deg, transparent 22%, rgba(255,255,255,0.14) 45%, transparent 62%);
+      pointer-events: none;
+    }
+    .nfc-face::after {
+      content: "";
+      position: absolute;
+      inset: 8px;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,0.14);
+      pointer-events: none;
+    }
+
+    .theme-signature {
+      background:
+        radial-gradient(circle at 85% 15%, rgba(212,175,55,0.28), transparent 45%),
+        radial-gradient(circle at 12% 90%, rgba(92,22,36,0.55), transparent 55%),
+        linear-gradient(135deg, #17181d 0%, #0d0e12 60%, #07080a 100%);
+      color: #f7f4eb;
+      border: 1px solid rgba(212,175,55,0.55);
+      box-shadow: 0 26px 65px rgba(0,0,0,0.7);
+    }
+    .theme-noir {
+      background: radial-gradient(circle at 85% 15%, rgba(212,175,55,0.22), transparent 45%), linear-gradient(135deg, #1b1e26 0%, #0d0f14 55%, #07080b 100%);
+      color: #f6f7f9;
+      border: 1px solid rgba(212,175,55,0.45);
+      box-shadow: 0 24px 60px rgba(0,0,0,0.65);
+    }
+    .theme-burgundy {
+      background: radial-gradient(circle at 18% 85%, rgba(212,175,55,0.22), transparent 45%), linear-gradient(135deg, #5c1624 0%, #2a0a11 65%, #140508 100%);
+      color: #fff6f7;
+      border: 1px solid rgba(229,196,93,0.45);
+      box-shadow: 0 24px 60px rgba(60,10,20,0.55);
+    }
+    .theme-marble {
+      background: radial-gradient(circle at 80% 20%, rgba(201,162,77,0.2), transparent 45%), linear-gradient(135deg, #ffffff 0%, #eef1f5 60%, #dfe4ec 100%);
+      color: #12151c;
+      border: 1px solid rgba(18,21,28,0.18);
+      box-shadow: 0 20px 45px rgba(0,0,0,0.35);
+    }
+    .theme-marble::after { border-color: rgba(18,21,28,0.14); }
+    .theme-royal {
+      background: radial-gradient(circle at 80% 15%, rgba(125,211,252,0.2), transparent 45%), linear-gradient(135deg, #16325b 0%, #0c1b33 65%, #07101f 100%);
+      color: #f1f5f9;
+      border: 1px solid rgba(229,196,93,0.4);
+      box-shadow: 0 24px 60px rgba(10,25,55,0.6);
+    }
+
+    .card-top { display: flex; align-items: center; justify-content: space-between; z-index: 2; }
+    .chip-wrap { display: flex; align-items: center; gap: 10px; }
+    .emv-chip {
+      width: 46px; height: 34px; border-radius: 7px;
+      background: linear-gradient(135deg, #e7cb74 0%, #b98e33 50%, #f3de96 100%);
+      border: 1px solid rgba(0,0,0,0.25); position: relative;
+    }
+    .emv-chip::before { content: ""; position: absolute; inset: 9px 0; border-top: 1px solid rgba(0,0,0,0.35); border-bottom: 1px solid rgba(0,0,0,0.35); }
+    .emv-chip::after { content: ""; position: absolute; inset: 0 14px; border-left: 1px solid rgba(0,0,0,0.35); border-right: 1px solid rgba(0,0,0,0.35); }
+    .nfc-wave { width: 22px; height: 22px; opacity: 0.9; }
+    .card-tag { font-size: 11px; letter-spacing: 0.08em; font-weight: 700; opacity: 0.85; }
+
+    .card-bottom { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; z-index: 2; }
+    .identity { display: flex; align-items: center; gap: 12px; }
+    .avatar-slot {
+      width: 54px; height: 54px; border-radius: 14px;
+      border: 1.5px solid rgba(212,175,55,0.65); background: rgba(0,0,0,0.38);
+      display: grid; place-items: center; font-weight: 800; color: var(--gold-2);
+      overflow: hidden; flex-shrink: 0; font-size: 18px;
+    }
+    .avatar-slot img { width: 100%; height: 100%; object-fit: cover; display: none; }
+    .holder-name { font-size: clamp(16px, 4vw, 21px); font-weight: 800; line-height: 1.2; }
+    .holder-sub { font-size: 12px; opacity: 0.84; margin-top: 2px; }
+
+    .back-body {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      z-index: 2;
+      my: auto;
+    }
+    .back-info { display: grid; gap: 4px; font-size: 12.5px; }
+    .back-info strong { font-size: 15px; color: var(--gold-2); }
+    .theme-marble .back-info strong { color: #5c1624; }
+    .back-info span { opacity: 0.88; }
+
+    .qr-svg {
+      width: 74px; height: 74px; padding: 7px; border-radius: 12px;
+      background: #ffffff; flex-shrink: 0; box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+    }
+
+    .mockup-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .mini-edit {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 8px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 10px;
+      margin-bottom: 12px;
+    }
+    .mini-edit input {
+      padding: 9px 11px;
+      font-size: 13px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: var(--panel-2);
+      color: #fff;
+    }
+    .upload-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: #1b202b;
+      border: 1px solid rgba(212,175,55,0.35);
+      color: var(--gold-2);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .upload-btn input { display: none; }
+
+    .swatches { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; margin-bottom: 18px; }
+    .swatch {
+      background: var(--panel); border: 1px solid var(--line); color: #e5e7eb;
+      border-radius: 12px; padding: 8px 5px; font: inherit; font-size: 11.5px; font-weight: 700;
+      cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 5px; transition: 0.2s ease;
+    }
+    .swatch.active { border-color: var(--gold); box-shadow: 0 0 0 1px rgba(212,175,55,0.5); background: #1d212c; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+    .order-box {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 20px;
+      overflow: hidden;
+    }
+
+    .progress-head {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; margin-bottom: 10px; font-size: 13px; color: var(--muted);
+    }
+    .progress-head strong { color: var(--gold-2); font-size: 14px; }
+
+    .progress-track {
+      width: 100%; height: 7px; border-radius: 999px;
+      background: rgba(255,255,255,0.08); overflow: hidden; margin-bottom: 18px;
+    }
+    .progress-fill {
+      height: 100%; width: 14%; border-radius: 999px;
+      background: linear-gradient(90deg, var(--burgundy), var(--gold), var(--gold-2));
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .steps-viewport { position: relative; min-height: 215px; }
+    .step {
+      display: none; opacity: 0; transform: translateX(-22px);
+      transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .step.active { display: grid; gap: 12px; opacity: 1; transform: translateX(0); }
+    .step.enter-from-back { transform: translateX(22px); }
+
+    .q-badge {
+      display: inline-flex; align-self: flex-start; padding: 3px 10px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 700; color: var(--gold-2);
+      background: rgba(212,175,55,0.12); border: 1px solid rgba(212,175,55,0.3);
+    }
+    .q-title { margin: 0; font-size: 19px; font-weight: 800; }
+    .q-hint { margin: -4px 0 2px; font-size: 13px; color: var(--muted); }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    label.field { display: grid; gap: 5px; font-size: 12.5px; color: #d6dce6; }
+    input, select, textarea {
+      width: 100%; font: inherit; font-size: 14px; padding: 12px 13px;
+      border-radius: 12px; border: 1px solid rgba(255,255,255,0.12);
+      background: var(--panel-2); color: #fff;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(212,175,55,0.15);
+    }
+    textarea { min-height: 92px; resize: vertical; }
+
+    .checks { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .check-pill {
+      display: flex; align-items: center; gap: 8px;
+      background: var(--panel-2); border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 12px; padding: 10px 12px; font-size: 13px; cursor: pointer;
+    }
+    .check-pill input { width: auto; margin: 0; }
+
+    .summary-card {
+      background: var(--panel-2); border: 1px solid rgba(212,175,55,0.28);
+      border-radius: 16px; padding: 14px; font-size: 13px;
+      white-space: pre-line; color: #e9edf3; max-height: 230px; overflow: auto;
+    }
+    .policy-note { font-size: 12px; color: var(--gold-2); opacity: 0.92; }
+
+    .nav-steps {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line);
+    }
+
+    .btn {
+      font: inherit; font-weight: 800; font-size: 13.5px; border: 0; border-radius: 14px;
+      padding: 11px 16px; cursor: pointer; text-decoration: none;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      transition: transform 0.15s ease, opacity 0.2s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-gold { background: linear-gradient(135deg, var(--gold-2), var(--gold)); color: #0e1014; }
+    .btn-dark { background: #1a1e28; color: var(--text); border: 1px solid var(--line); }
+    .btn[disabled] { opacity: 0.35; cursor: not-allowed; }
+
+    #msg { margin-top: 10px; font-size: 13px; color: var(--gold-2); min-height: 20px; }
+
+    @media (max-width: 560px) {
+      .mini-edit { grid-template-columns: 1fr; }
+      .swatches { grid-template-columns: repeat(2, 1fr); }
+      .grid-2, .checks { grid-template-columns: 1fr; }
+      .qr-svg { width: 60px; height: 60px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="glow"></div>
+  <main class="wrap">
+    <header class="nav">
+      <div class="brand">
+        <strong>Karim Digital Card</strong>
+        <span>تصميم وطباعة وبرمجة حسب الطلب</span>
+      </div>
+      <a href="#orderSection" class="nav-cta">إنشاء كارتك</a>
+    </header>
+
+    <section class="hero">
+      <span class="hero-tag">خدمة مدفوعة • تنفيذ مخصص</span>
+      <h1>تصميم وتنفيذ كروت رقمية ذكية <em>حسب الطلب</em></h1>
+      <p>إنتاج وبرمجة كروت NFC وQR فاخرة للأفراد والشركات والأنشطة التجارية — عدّل البروفة وشاهد وش وظهر الكارت قبل التأكيد.</p>
+    </section>
+
+    <div class="stage">
+      <div id="cardRotator" class="card-rotator" title="اضغط لقلب الكارت (وش / ظهر)">
+        <!-- FRONT -->
+        <div class="nfc-face theme-signature" data-face="front">
+          <div class="card-top">
+            <div class="chip-wrap">
+              <div class="emv-chip"></div>
+              <svg class="nfc-wave" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                <path d="M5 18a9 9 0 0 1 0-12" />
+                <path d="M9.5 16a5.5 5.5 0 0 1 0-8" />
+                <path d="M14 14a2.2 2.2 0 0 1 0-4" />
+              </svg>
+            </div>
+            <span class="card-tag">FRONT • NFC</span>
+          </div>
+
+          <div class="card-bottom">
+            <div class="identity">
+              <div class="avatar-slot" id="avatarSlot">
+                <span id="avatarFallback">K</span>
+                <img id="avatarImg" alt="صورة أو شعار العميل" />
+              </div>
+              <div>
+                <div id="cardHolder" class="holder-name">كريم — Karim</div>
+                <div id="cardRole" class="holder-sub">هويتك الرقمية في لمسة واحدة</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- BACK -->
+        <div class="nfc-face nfc-back theme-signature" data-face="back">
+          <div class="card-top">
+            <span class="card-tag">BACK • SCAN &amp; TAP</span>
+            <span class="card-tag">NTAG215</span>
+          </div>
+
+          <div class="back-body">
+            <div class="back-info">
+              <strong id="backBrand">Karim Digital Card</strong>
+              <span id="backPhone">+20 101 525 1041</span>
+              <span id="backCity">مصر • خدمات ضيافة وأعمال</span>
+            </div>
+
+            <svg class="qr-svg" viewBox="0 0 36 36" fill="#0d0f14" aria-label="QR Code">
+              <rect x="2" y="2" width="10" height="10" rx="1.5"/>
+              <rect x="4.5" y="4.5" width="5" height="5" fill="#fff"/>
+              <rect x="6" y="6" width="2" height="2"/>
+              <rect x="24" y="2" width="10" height="10" rx="1.5"/>
+              <rect x="26.5" y="4.5" width="5" height="5" fill="#fff"/>
+              <rect x="28" y="6" width="2" height="2"/>
+              <rect x="2" y="24" width="10" height="10" rx="1.5"/>
+              <rect x="4.5" y="26.5" width="5" height="5" fill="#fff"/>
+              <rect x="6" y="28" width="2" height="2"/>
+              <rect x="15" y="5" width="3" height="3"/><rect x="19" y="9" width="3" height="3"/>
+              <rect x="15" y="15" width="6" height="6"/><rect x="24" y="15" width="4" height="3"/>
+              <rect x="30" y="19" width="4" height="4"/><rect x="15" y="24" width="4" height="4"/>
+              <rect x="21" y="28" width="3" height="6"/><rect x="27" y="25" width="7" height="3"/><rect x="27" y="31" width="4" height="3"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mockup-toolbar">
+      <button type="button" id="flipBtn" class="btn btn-dark">اقلب الكارت (وش / ظهر)</button>
+      <span id="faceIndicator" style="font-size:12.5px; color:var(--muted);">المعاينة الحالية: وش الكارت</span>
+    </div>
+
+    <div class="mini-edit">
+      <input id="nameInput" name="name" placeholder="عدّل الاسم أو النشاط على الكارت..." />
+      <input id="roleInput" name="role" placeholder="عدّل التخصص أو المسمى..." />
+      <label class="upload-btn">
+        رفع صورة / لوجو
+        <input id="avatarFile" type="file" accept="image/*" />
+      </label>
+    </div>
+
+    <div class="swatches" role="group" aria-label="اختيار تصميم الكارت">
+      <button type="button" class="swatch active" data-theme="theme-signature" data-label="عنابي + ذهبي (ذوق الاستوديو)">
+        <i class="dot" style="background:#5c1624;"></i>Signature
+      </button>
+      <button type="button" class="swatch" data-theme="theme-noir" data-label="أسود ذهبي">
+        <i class="dot" style="background:#d4af37;"></i>أسود ذهبي
+      </button>
+      <button type="button" class="swatch" data-theme="theme-burgundy" data-label="عنابي فاخر">
+        <i class="dot" style="background:#7f1d32;"></i>عنابي
+      </button>
+      <button type="button" class="swatch" data-theme="theme-marble" data-label="أبيض رخامي">
+        <i class="dot" style="background:#f3f4f6;"></i>رخامي
+      </button>
+      <button type="button" class="swatch" data-theme="theme-royal" data-label="أزرق ملكي">
+        <i class="dot" style="background:#2563eb;"></i>ملكي
+      </button>
+    </div>
+
+    <section id="orderSection" class="order-box">
+      <div class="progress-head">
+        <strong id="stepLabel">السؤال 1 من 7</strong>
+        <span id="stepPct">14%</span>
+      </div>
+      <div class="progress-track">
+        <div id="progressFill" class="progress-fill"></div>
+      </div>
+
+      <form id="wizardForm">
+        <div class="steps-viewport">
+          <!-- 1 -->
+          <div class="step active" data-required="nameInput,roleInput">
+            <span class="q-badge">الباقة والنشاط</span>
+            <h2 class="q-title">إيه نوع الباقة والنشاط المطلوب؟</h2>
+            <p class="q-hint">الاسم والتخصص مرتبطان مباشرة بالماكيت بالأعلى.</p>
+            <div class="grid-2">
+              <label class="field">تصنيف النشاط
+                <select name="type">
+                  <option>شركة / مؤسسة</option>
+                  <option>مطعم / كافيه / ضيافة</option>
+                  <option>شخصي / قيادي</option>
+                  <option>طبيب / عيادة</option>
+                  <option>متجر / براند</option>
+                </select>
+              </label>
+              <label class="field">الباقة المطلوبة
+                <select name="qty">
+                  <option>باقة فردية (كارت واحد)</option>
+                  <option>باقة أعمال (2 - 5 كروت)</option>
+                  <option>باقة فرق (10 - 25 كارت)</option>
+                  <option>تسعير شركات (+50 كارت)</option>
+                </select>
+              </label>
+            </div>
+          </div>
+
+          <!-- 2 -->
+          <div class="step" data-required="phoneInput">
+            <span class="q-badge">التواصل</span>
+            <h2 class="q-title">رقم الهاتف/واتساب والبريد الإلكتروني؟</h2>
+            <div class="grid-2">
+              <label class="field">رقم الهاتف / واتساب *
+                <input id="phoneInput" name="phone" type="tel" placeholder="01xxxxxxxxx" />
+              </label>
+              <label class="field">البريد الإلكتروني
+                <input name="email" type="email" placeholder="name@domain.com" />
+              </label>
+            </div>
+          </div>
+
+          <!-- 3 -->
+          <div class="step">
+            <span class="q-badge">الموقع</span>
+            <h2 class="q-title">المحافظة، ورابط الموقع أو البورتفوليو؟</h2>
+            <div class="grid-2">
+              <label class="field">المحافظة والمنطقة
+                <input id="cityInput" name="city" placeholder="مثال: المنيا / القاهرة" />
+              </label>
+              <label class="field">الموقع الإلكتروني
+                <input name="website" placeholder="https://..." />
+              </label>
+            </div>
+          </div>
+
+          <!-- 4 -->
+          <div class="step">
+            <span class="q-badge">القنوات</span>
+            <h2 class="q-title">إيه الأزرار اللي عايزها تفتح من الكارت؟</h2>
+            <div class="checks">
+              <label class="check-pill"><input type="checkbox" name="channels" value="واتساب" checked /> واتساب مباشر</label>
+              <label class="check-pill"><input type="checkbox" name="channels" value="اتصال" checked /> اتصال هاتفي</label>
+              <label class="check-pill"><input type="checkbox" name="channels" value="سوشيال ميديا" /> فيسبوك / إنستغرام</label>
+              <label class="check-pill"><input type="checkbox" name="channels" value="لوكيشن خرائط" /> موقع الفرع (Maps)</label>
+              <label class="check-pill"><input type="checkbox" name="channels" value="منيو/كتالوج" /> منيو أو كتالوج PDF</label>
+              <label class="check-pill"><input type="checkbox" name="channels" value="لينكدإن/تيك توك" /> لينكدإن / تيك توك</label>
+            </div>
+          </div>
+
+          <!-- 5 -->
+          <div class="step">
+            <span class="q-badge">الشعار والتشطيب</span>
+            <h2 class="q-title">حالة اللوجو وتشطيب الطباعة؟</h2>
+            <div class="grid-2">
+              <label class="field">حالة اللوجو
+                <select name="logoStatus">
+                  <option>لوجو جاهز (PNG/SVG/AI)</option>
+                  <option>محتاج تعديل أو إعادة رسم</option>
+                  <option>محتاج تصميم هوية من الصفر</option>
+                </select>
+              </label>
+              <label class="field">تشطيب الكارت
+                <select name="finish">
+                  <option>PVC مطفي + فويل ذهبي</option>
+                  <option>معدني / أسود فاخر</option>
+                  <option>لامع مزدوج الوجه</option>
+                </select>
+              </label>
+            </div>
+            <label class="field">الثيم المختار
+              <input id="designInput" name="design" value="عنابي + ذهبي (ذوق الاستوديو)" readonly />
+            </label>
+          </div>
+
+          <!-- 6 -->
+          <div class="step">
+            <span class="q-badge">ملاحظات التنفيذ</span>
+            <h2 class="q-title">أي تفاصيل إضافية أو عروض خاصة؟</h2>
+            <textarea name="notes" placeholder="اكتب مواعيد العمل، ملاحظات الطباعة، أو أي رابط عايز يتربط بالـ NFC..."></textarea>
+          </div>
+
+          <!-- 7 -->
+          <div class="step">
+            <span class="q-badge">المراجعة والتأكيد</span>
+            <h2 class="q-title">راجع ملخص الطلب قبل الإرسال</h2>
+            <p class="policy-note">يبدأ التصميم والبرمجة بعد مراجعة البروفة وتأكيد الباقة مع فريق العمل.</p>
+            <div id="summaryBox" class="summary-card"></div>
+          </div>
+        </div>
+
+        <div class="nav-steps">
+          <button type="button" id="prevBtn" class="btn btn-dark" disabled>← السابق</button>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" id="copyBtn" class="btn btn-dark" style="display:none;">نسخ الملخص</button>
+            <button type="button" id="nextBtn" class="btn btn-gold">التالي →</button>
+            <button type="submit" id="submitBtn" class="btn btn-gold" style="display:none;">إرسال طلب التنفيذ</button>
+          </div>
+        </div>
+        <div id="msg"></div>
+      </form>
+    </section>
+  </main>
+
+  <script>
+    const WHATSAPP = "201015251041";
+
+    const rotator = document.getElementById("cardRotator");
+    const faces = [...document.querySelectorAll(".nfc-face")];
+    const flipBtn = document.getElementById("flipBtn");
+    const faceIndicator = document.getElementById("faceIndicator");
+
+    const designInput = document.getElementById("designInput");
+    const nameInput = document.getElementById("nameInput");
+    const roleInput = document.getElementById("roleInput");
+    const phoneInput = document.getElementById("phoneInput");
+    const cityInput = document.getElementById("cityInput");
+
+    const cardHolder = document.getElementById("cardHolder");
+    const cardRole = document.getElementById("cardRole");
+    const backBrand = document.getElementById("backBrand");
+    const backPhone = document.getElementById("backPhone");
+    const backCity = document.getElementById("backCity");
+
+    const avatarFile = document.getElementById("avatarFile");
+    const avatarImg = document.getElementById("avatarImg");
+    const avatarFallback = document.getElementById("avatarFallback");
+
+    const steps = [...document.querySelectorAll(".step")];
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+    const submitBtn = document.getElementById("submitBtn");
+    const copyBtn = document.getElementById("copyBtn");
+    const stepLabel = document.getElementById("stepLabel");
+    const stepPct = document.getElementById("stepPct");
+    const progressFill = document.getElementById("progressFill");
+    const summaryBox = document.getElementById("summaryBox");
+    const msg = document.getElementById("msg");
+
+    let currentStep = 0;
+    let isFlipped = false;
+
+    function toggleFlip() {
+      isFlipped = !isFlipped;
+      rotator.classList.toggle("is-flipped", isFlipped);
+      faceIndicator.textContent = isFlipped ? "المعاينة الحالية: ظهر الكارت (QR & NFC)" : "المعاينة الحالية: وش الكارت";
+    }
+
+    rotator.addEventListener("click", toggleFlip);
+    flipBtn.addEventListener("click", toggleFlip);
+
+    document.querySelectorAll(".swatch").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".swatch").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const theme = btn.dataset.theme;
+        faces.forEach((f) => {
+          f.classList.remove("theme-signature", "theme-noir", "theme-burgundy", "theme-marble", "theme-royal");
+          f.classList.add(theme);
+        });
+        designInput.value = btn.dataset.label;
+        if (currentStep === steps.length - 1) renderSummary();
+      });
+    });
+
+    function syncMockup() {
+      const nameVal = nameInput.value.trim() || "كريم — Karim";
+      const roleVal = roleInput.value.trim() || "هويتك الرقمية في لمسة واحدة";
+      const phoneVal = phoneInput.value.trim() || "+20 101 525 1041";
+      const cityVal = cityInput.value.trim() || "مصر • خدمات ضيافة وأعمال";
+
+      cardHolder.textContent = nameVal;
+      cardRole.textContent = roleVal;
+      backBrand.textContent = nameVal;
+      backPhone.textContent = phoneVal;
+      backCity.textContent = cityVal;
+
+      if (!avatarImg.src || avatarImg.style.display === "none") {
+        avatarFallback.textContent = nameVal.slice(0, 1).toUpperCase();
+      }
+    }
+
+    [nameInput, roleInput, phoneInput, cityInput].forEach((el) => el.addEventListener("input", syncMockup));
+
+    avatarFile.addEventListener("change", () => {
+      const file = avatarFile.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        avatarImg.src = reader.result;
+        avatarImg.style.display = "block";
+        avatarFallback.style.display = "none";
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function buildBriefText() {
+      const d = new FormData(document.getElementById("wizardForm"));
+      const channels = d.getAll("channels").join("، ") || "غير محدد";
+      return [
+        "طلب تنفيذ كارت ذكي (خدمة مدفوعة)",
+        `الاسم/النشاط: ${nameInput.value.trim() || "-"}`,
+        `التخصص: ${roleInput.value.trim() || "-"}`,
+        `التصنيف: ${d.get("type") || "-"} | الباقة: ${d.get("qty") || "-"}`,
+        `الهاتف/واتساب: ${d.get("phone") || "-"}`,
+        `البريد: ${d.get("email") || "-"}`,
+        `المحافظة: ${d.get("city") || "-"}`,
+        `الموقع: ${d.get("website") || "-"}`,
+        `القنوات: ${channels}`,
+        `حالة اللوجو: ${d.get("logoStatus") || "-"}`,
+        `التشطيب: ${d.get("finish") || "-"}`,
+        `الثيم: ${d.get("design") || "-"}`,
+        `ملاحظات: ${d.get("notes") || "-"}`
+      ].join("\n");
+    }
+
+    function renderSummary() {
+      summaryBox.textContent = buildBriefText();
+    }
+
+    function validateStep(index) {
+      const reqIds = steps[index].dataset.required;
+      if (!reqIds) return true;
+      for (const id of reqIds.split(",")) {
+        const el = document.getElementById(id.trim());
+        if (!el || !el.value.trim()) {
+          el?.focus();
+          msg.textContent = "من فضلك املأ الحقل المطلوب قبل الانتقال للسؤال التالي.";
+          return false;
+        }
+      }
+      msg.textContent = "";
+      return true;
+    }
+
+    function goToStep(nextIndex, direction = "forward") {
+      if (nextIndex < 0 || nextIndex >= steps.length) return;
+      steps[currentStep].classList.remove("active", "enter-from-back");
+      currentStep = nextIndex;
+
+      const target = steps[currentStep];
+      target.classList.add("active");
+      if (direction === "back") target.classList.add("enter-from-back");
+      requestAnimationFrame(() => target.classList.remove("enter-from-back"));
+
+      const total = steps.length;
+      const pct = Math.round(((currentStep + 1) / total) * 100);
+      stepLabel.textContent = `السؤال ${currentStep + 1} من ${total}`;
+      stepPct.textContent = `${pct}%`;
+      progressFill.style.width = `${pct}%`;
+
+      prevBtn.disabled = currentStep === 0;
+      const isLast = currentStep === total - 1;
+      nextBtn.style.display = isLast ? "none" : "inline-flex";
+      submitBtn.style.display = isLast ? "inline-flex" : "none";
+      copyBtn.style.display = isLast ? "inline-flex" : "none";
+
+      if (isLast) renderSummary();
+    }
+
+    nextBtn.addEventListener("click", () => {
+      if (validateStep(currentStep)) goToStep(currentStep + 1, "forward");
+    });
+
+    prevBtn.addEventListener("click", () => {
+      msg.textContent = "";
+      goToStep(currentStep - 1, "back");
+    });
+
+    copyBtn.addEventListener("click", () => {
+      navigator.clipboard?.writeText(buildBriefText());
+      msg.textContent = "تم نسخ ملخص الطلب.";
+    });
+
+    document.getElementById("wizardForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const text = buildBriefText();
+      window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
+      msg.textContent = "تم فتح واتساب مع تفاصيل الطلب (لو رفعت صورة/شعار ابعته كصورة في المحادثة).";
+    });
+  </script>
+</body>
+</html>
